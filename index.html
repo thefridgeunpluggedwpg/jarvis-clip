@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16130F">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jarvis Clip">
+  <meta name="application-name" content="Jarvis Clip">
+  <meta name="author" content="Hammer and Pixel Studios">
+  <meta name="description" content="Jarvis Clip by Hammer and Pixel Studios. Cut GTA VODs into vertical clips on your phone. Nothing is uploaded.">
+  <title>Jarvis Clip</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1 class="wordmark">Jarvis <span>Clip</span></h1>
+        <p class="studio">Hammer and Pixel Studios</p>
+      </div>
+      <button type="button" class="install-btn" id="installBtn" hidden>Install</button>
+    </header>
+
+    <main>
+      <section id="home" data-testid="home">
+        <div class="home-hero">
+          <p class="lede">Cut a video already on your phone into short vertical clips.</p>
+          <p class="handoff">Download in Ghost Downloader, then Share or Add video.</p>
+        </div>
+        <button type="button" class="add-video" id="addVideoBtn" data-testid="add-video">
+          Add video
+          <small>Opens Files or Downloads</small>
+        </button>
+        <input id="fileInput" class="sr-only" type="file" accept="video/*" aria-label="Choose a video file">
+        <p class="note">Videos and clips stay on this phone. Nothing is uploaded. This is not AutoClip.</p>
+      </section>
+
+      <section id="editor" class="stage" hidden data-testid="editor">
+        <div class="editor-top">
+          <div class="player-wrap" id="playerWrap" data-testid="player-wrap">
+            <video id="player" playsinline webkit-playsinline></video>
+            <div class="crop-guide" aria-hidden="true"></div>
+            <p class="pan-hint" id="panHint">Drag to frame</p>
+          </div>
+          <div class="editor-controls">
+            <div class="meta-row">
+              <p class="timecode" id="fileMeta">No video</p>
+            </div>
+            <div class="action-row">
+              <span class="timecode" id="playhead">0:00</span>
+              <button type="button" class="btn" id="playBtn">Play</button>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn" id="addFromPlayheadBtn">Add clip here</button>
+              <button type="button" class="btn-ghost" id="replaceBtn">Replace</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="disclaimer">Suggestions are from audio loudness, not AI.</p>
+
+        <button type="button" class="btn-gold" id="findBtn" data-testid="find-moments">Find moments</button>
+        <div class="progress-block" id="findProgress" hidden>
+          <div class="progress-track"><div class="progress-bar" id="findBar"></div></div>
+          <p class="status" id="findStatus">Looking for loud moments…</p>
+        </div>
+        <p class="status" id="findNote" data-testid="find-note"></p>
+
+        <ul class="clip-list" id="clipList" data-testid="clip-list"></ul>
+
+        <div class="dock">
+          <p class="status" id="batchStatus" data-testid="batch-status"></p>
+          <div class="progress-block" id="exportProgress" hidden>
+            <div class="progress-track"><div class="progress-bar" id="exportBar"></div></div>
+          </div>
+          <button type="button" class="btn-gold" id="exportAllBtn" data-testid="export-all" disabled>Export all kept</button>
+          <button type="button" class="btn" id="shareAllBtn" data-testid="share-all" hidden>Share clips</button>
+          <p class="ios-tip" id="iosTip" hidden></p>
+          <ul class="export-list" id="exportList" hidden></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

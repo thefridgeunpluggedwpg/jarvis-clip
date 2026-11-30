@@ -1,0 +1,39 @@
+# Jarvis Clip
+
+A phone-first, installable web app for cutting a video already on your phone into short vertical clips. Published by **Hammer and Pixel Studios**.
+
+**Open it: https://thefridgeunpluggedwpg.github.io/jarvis-clip/**
+
+## How to use it with Ghost Downloader
+
+Download in Ghost Downloader, then Share or Add video. Ghost Downloader pulls the VOD onto your phone; Jarvis Clip never downloads streams itself.
+
+1. Install this app (Android: Install / Add to Home Screen; iPhone: Share, then Add to Home Screen).
+2. Download the VOD in [Ghost Downloader](https://thefridgeunpluggedwpg.github.io/ghost-downloader/).
+3. Share that file to Jarvis Clip, or tap **Add video** and pick it from Files / Downloads.
+4. Tap **Find moments** (loudness estimates, not AI), keep or skip clips, then **Export all kept**.
+5. Tap **Share clips** to send the batch yourself. Nothing is auto-posted.
+
+Video and clips stay in the browser / your share sheet. No accounts. No upload to a server.
+
+## What v1 does
+
+- Opens a video file already on the phone
+- Suggests 15–45s clips around loud moments, or lets you mark clips by hand
+- 9:16 crop with a horizontal pan (GTA is widescreen)
+- Optional burned-in title
+- Batch export of every kept clip, then share or save the set
+
+## What v1 does not do
+
+- It is not AutoClip and has no AI / Whisper / captions
+- It does not download Twitch, YouTube, or Kick VODs
+- It does not run a clipping channel or keep a server rendering for you
+- It does not post to TikTok, YouTube Shorts, or Instagram
+
+## Install
+
+- **Android / Chrome:** open the link, tap **Install**, or the browser menu, then Install app. After it’s installed, Share from Ghost Downloader or Files can open Jarvis Clip with the video.
+- **iPhone / Safari:** open the link, tap **Share**, then **Add to Home Screen**. Web Share Target (Share into the app) is an Android feature; on iPhone use Add video and pick the file.
+
+Export uses the same on-device approach as Jarvis Reel (Mediabunny + WebCodecs) and falls back to MediaRecorder if needed. It works best in current Android Chrome. iPhone Safari may or may not complete an MP4 export depending on the iOS version; if export can’t make MP4, the app says so.

@@ -1,0 +1,66 @@
+{
+  "name": "Jarvis Clip",
+  "short_name": "Jarvis Clip",
+  "description": "On-device GTA clip cutter by Hammer and Pixel Studios. Video stays on your phone.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "any",
+  "background_color": "#16130F",
+  "theme_color": "#16130F",
+  "lang": "en",
+  "categories": ["photo", "video", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "videos",
+          "accept": ["video/*", ".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "video/*": [".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi"]
+      }
+    }
+  ],
+  "prefer_related_applications": false
+}
