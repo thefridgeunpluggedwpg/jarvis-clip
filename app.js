@@ -1,5 +1,6 @@
 import { findLoudMoments, openInput, formatTime } from './analyze.js';
 import { exportAllKept, grabPoster, clipFilename, cropRect } from './export.js';
+import { transcribeClip } from './captions.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +15,10 @@ const state = {
   exports: [],
   analyzing: false,
   exporting: false,
+  captioning: false,
+  burnCaptions: true,
+  captionDevice: null,
+  captionMs: null,
   input: null,
 };
 
@@ -77,6 +82,7 @@ async function loadFile(file) {
   setStatus('findNote', '');
   $('clipList').innerHTML = '';
   $('exportAllBtn').disabled = true;
+  if ($('captionAllBtn')) $('captionAllBtn').disabled = true;
 
   try {
     state.input = await openInput(file);
@@ -124,11 +130,32 @@ function clipModel(partial, index) {
     title: partial.title || '',
     thumb: partial.thumb || '',
     peak: partial.peak,
+    cues: partial.cues || [],
   };
 }
 
 function keptClips() {
   return state.clips.filter((c) => c.kept);
+}
+
+function captionBlock(clip) {
+  if (!clip.cues || !clip.cues.length) {
+    return clip.captionError
+      ? `<p class="caption-meta">${escapeHtml(clip.captionError)}</p>`
+      : '';
+  }
+  const lines = clip.cues.map((cue, i) => `
+    <li>
+      <label class="sr-only" for="cap-${clip.id}-${i}">Caption ${i + 1}</label>
+      <input class="caption-line" id="cap-${clip.id}-${i}" data-act="caption" data-cue="${i}" type="text" value="${escapeAttr(cue.text)}">
+    </li>`).join('');
+  return `<p class="caption-meta">Auto-captions — tap a line to fix it</p><ul class="caption-list">${lines}</ul>`;
+}
+
+function updateActionButtons() {
+  const ready = keptClips().length > 0 && !!state.file && !state.exporting && !state.captioning;
+  if ($('exportAllBtn')) $('exportAllBtn').disabled = !ready;
+  if ($('captionAllBtn')) $('captionAllBtn').disabled = !ready;
 }
 
 function renderClips() {
@@ -158,16 +185,19 @@ function renderClips() {
             <button type="button" data-act="end-plus">End +1s</button>
           </div>
           <input class="title-input" data-act="title" type="text" maxlength="48" placeholder="Optional title" value="${escapeAttr(clip.title)}">
+          ${captionBlock(clip)}
         </div>
       </div>
     `;
     list.appendChild(li);
     bindSwipe(li);
   });
-  $('exportAllBtn').disabled = keptClips().length === 0 || state.exporting || !state.file;
-  setStatus('batchStatus', state.clips.length
-    ? `${keptClips().length} kept of ${state.clips.length}`
-    : '');
+  updateActionButtons();
+  if (!state.captioning && !state.exporting) {
+    setStatus('batchStatus', state.clips.length
+      ? `${keptClips().length} kept of ${state.clips.length}`
+      : '');
+  }
 }
 
 function escapeHtml(s) {
@@ -306,6 +336,8 @@ function adjustClip(id, field, delta) {
   } else {
     clip.end = Math.max(clip.start + 1, Math.min(state.duration || clip.end + delta, clip.end + delta));
   }
+  clip.cues = [];
+  clip.captionError = '';
   renderClips();
   fillThumbs();
 }
@@ -317,12 +349,81 @@ function deleteClip(id) {
   renderClips();
 }
 
+
+function formatDownload(msg) {
+  const loaded = Number(msg && msg.loaded) || 0;
+  const total = Number(msg && msg.total) || 0;
+  const hint = (msg && msg.hint) || 'about 40 MB';
+  if (total > 0) {
+    const pct = Math.min(100, Math.round((loaded / total) * 100));
+    const mb = (total / 1048576).toFixed(1);
+    const got = (loaded / 1048576).toFixed(1);
+    return `Downloading the caption model… ${got} / ${mb} MB (${pct}%)`;
+  }
+  if (msg && msg.status === 'fallback') return 'WebGPU unavailable, using the slower WASM engine…';
+  if (msg && (msg.status === 'load' || msg.status === 'initiate' || msg.status === 'download')) {
+    return `Downloading the caption model (${hint})…`;
+  }
+  if (msg && msg.status === 'ready') return 'Caption model ready.';
+  return 'Preparing captions…';
+}
+
+async function onCaptionAll() {
+  const clips = keptClips();
+  if (!clips.length || state.captioning || !state.file) return;
+  state.captioning = true;
+  updateActionButtons();
+  show($('exportProgress'), true);
+  $('exportBar').style.width = '0%';
+  const started = performance.now();
+  try {
+    for (let i = 0; i < clips.length; i++) {
+      const clip = clips[i];
+      setStatus('batchStatus', `Captioning ${i + 1} of ${clips.length}…`);
+      const cues = await transcribeClip(state.file, clip, {
+        onProgress: (msg) => {
+          if (msg && msg.device) state.captionDevice = msg.device;
+          setStatus('batchStatus', `${formatDownload(msg)} (clip ${i + 1} of ${clips.length})`);
+          if (msg && msg.total) {
+            const frac = (i + Math.min(1, (msg.loaded || 0) / msg.total) * 0.4) / clips.length;
+            $('exportBar').style.width = `${Math.round(frac * 100)}%`;
+          }
+        },
+      });
+      clip.cues = cues;
+      clip.captionError = cues.length ? '' : 'No speech was found in this clip.';
+      const elapsed = ((performance.now() - started) / 1000).toFixed(1);
+      $('exportBar').style.width = `${Math.round(((i + 1) / clips.length) * 100)}%`;
+      state.captionMs = Number(elapsed) * 1000;
+      setStatus('batchStatus', `Captioned ${i + 1} of ${clips.length} (${elapsed}s so far)`);
+      renderClips();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    const elapsed = ((performance.now() - started) / 1000).toFixed(1);
+    const n = clips.filter((c) => c.cues && c.cues.length).length;
+    setStatus('batchStatus', n
+      ? `Auto-captions ready for ${n} clip${n === 1 ? '' : 's'} in ${elapsed}s. Fix any line before you export.`
+      : 'No speech was found. You can still export without captions.');
+  } catch (err) {
+    setStatus('batchStatus', err && err.message ? err.message : 'Captions failed.');
+    console.warn(err);
+  } finally {
+    const keep = $('batchStatus').textContent;
+    state.captioning = false;
+    show($('exportProgress'), false);
+    updateActionButtons();
+    renderClips();
+    if (keep) setStatus('batchStatus', keep);
+  }
+}
+
 async function onExportAll() {
   const clips = keptClips();
   if (!clips.length || state.exporting) return;
   state.exporting = true;
   state.exports = [];
   $('exportAllBtn').disabled = true;
+  if ($('captionAllBtn')) $('captionAllBtn').disabled = true;
   show($('exportProgress'), true);
   show($('shareAllBtn'), false);
   show($('exportList'), false);
@@ -334,6 +435,7 @@ async function onExportAll() {
     }));
     const files = await exportAllKept(state.file, prepared, {
       pan: state.pan,
+      burnCaptions: !!(state.burnCaptions && prepared.some((c) => c.cues && c.cues.length)),
       onProgress: ({ index, total, progress }) => {
         const overall = (index + progress) / total;
         $('exportBar').style.width = `${Math.round(overall * 100)}%`;
@@ -355,7 +457,7 @@ async function onExportAll() {
   } finally {
     state.exporting = false;
     show($('exportProgress'), false);
-    $('exportAllBtn').disabled = keptClips().length === 0;
+    updateActionButtons();
   }
 }
 
@@ -476,11 +578,29 @@ function onListClick(e) {
 }
 
 function onListInput(e) {
-  const input = e.target.closest('input[data-act="title"]');
+  const input = e.target.closest('input[data-act="title"], input[data-act="caption"]');
   const card = e.target.closest('.clip');
   if (!input || !card) return;
   const clip = state.clips.find((c) => c.id === idSafe(card.dataset.id));
-  if (clip) clip.title = input.value;
+  if (!clip) return;
+  if (input.dataset.act === 'title') clip.title = input.value;
+  if (input.dataset.act === 'caption') {
+    const i = Number(input.dataset.cue);
+    if (clip.cues && clip.cues[i]) {
+      clip.cues[i].text = input.value;
+      const parts = String(input.value || '').trim().split(/\s+/).filter(Boolean);
+      if (clip.cues[i].words && parts.length) {
+        const start = clip.cues[i].start;
+        const end = clip.cues[i].end;
+        const step = (end - start) / parts.length;
+        clip.cues[i].words = parts.map((w, k) => ({
+          text: w,
+          start: start + k * step,
+          end: start + (k + 1) * step,
+        }));
+      }
+    }
+  }
 }
 
 function idSafe(id) { return id; }
@@ -581,6 +701,10 @@ function setup() {
   $('addFromPlayheadBtn').addEventListener('click', addFromPlayhead);
   $('exportAllBtn').addEventListener('click', onExportAll);
   $('shareAllBtn').addEventListener('click', onShareAll);
+  $('captionAllBtn').addEventListener('click', onCaptionAll);
+  $('burnCaptionsToggle').addEventListener('change', (e) => {
+    state.burnCaptions = !!e.target.checked;
+  });
   $('playBtn').addEventListener('click', () => {
     const v = $('player');
     if (v.paused) { v.play(); $('playBtn').textContent = 'Pause'; }
@@ -626,8 +750,18 @@ window.__jarvisClip = {
       pan: state.pan,
       clipCount: state.clips.length,
       keptCount: keptClips().length,
-      clips: state.clips.map((c) => ({ start: c.start, end: c.end, kept: c.kept, reason: c.reason })),
+      clips: state.clips.map((c) => ({
+        start: c.start,
+        end: c.end,
+        kept: c.kept,
+        reason: c.reason,
+        cueCount: (c.cues || []).length,
+        cueText: (c.cues || []).map((q) => q.text),
+      })),
       exportCount: state.exports.length,
+      burnCaptions: state.burnCaptions,
+      captionDevice: state.captionDevice,
+      captionMs: state.captionMs,
     };
   },
   async getExportBuffers() {
@@ -636,5 +770,11 @@ window.__jarvisClip = {
       out.push({ name: f.name, type: f.type, size: f.size, buffer: await f.arrayBuffer() });
     }
     return out;
+  },
+  addClip(start, end) {
+    const clip = clipModel({ start, end, reason: 'Added by hand', kept: true }, state.clips.length);
+    state.clips.push(clip);
+    renderClips();
+    return clip.id;
   },
 };

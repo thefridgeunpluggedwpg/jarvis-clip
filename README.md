@@ -23,6 +23,7 @@ Video and clips stay in the browser / your share sheet. No accounts. No upload t
 - 9:16 crop with a horizontal pan (GTA is widescreen)
 - Optional burned-in title
 - Batch export of every kept clip, then share or save the set
+- Auto-captions on the device (Whisper tiny.en). The model downloads once (~40 MB) and is cached. Captions can be edited, then burned into the 9:16 export. Game audio and music will throw them off, so fix lines before you export.
 
 ## What v1 does not do
 
@@ -30,6 +31,7 @@ Video and clips stay in the browser / your share sheet. No accounts. No upload t
 - It does not download Twitch, YouTube, or Kick VODs
 - It does not run a clipping channel or keep a server rendering for you
 - It does not post to TikTok, YouTube Shorts, or Instagram
+- Captions are automatic and often imperfect on GTA streams
 
 ## Install
 

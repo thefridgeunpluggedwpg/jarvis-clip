@@ -1,5 +1,5 @@
 /* Jarvis Clip service worker — offline shell + Web Share Target handoff. */
-const CACHE = 'jarvis-clip-v5';
+const CACHE = 'jarvis-clip-v6';
 const SHARE_CACHE = 'jarvis-clip-incoming';
 const ASSETS = [
   './',
@@ -8,6 +8,8 @@ const ASSETS = [
   './app.js',
   './analyze.js',
   './export.js',
+  './captions.js',
+  './caption-worker.js',
   './manifest.webmanifest',
   './sw.js',
   './vendor/mediabunny.min.mjs',

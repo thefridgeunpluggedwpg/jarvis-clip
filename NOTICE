@@ -12,3 +12,8 @@ Fonts:
 
 The AAC encoder extension (@mediabunny/aac-encoder, MPL-2.0) is vendored as
 vendor/mediabunny-aac-encoder.min.mjs with vendor/LICENSE-mediabunny-aac-encoder.txt.
+
+Auto-captions use Transformers.js (Apache License 2.0) by Hugging Face
+(vendor/LICENSE-transformers.txt) and the Xenova/whisper-tiny.en ONNX model,
+derived from OpenAI Whisper (MIT). The speech model downloads on first use
+and stays cached in the browser. It is not sent to a server.

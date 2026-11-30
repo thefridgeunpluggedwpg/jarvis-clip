@@ -66,7 +66,7 @@
           </div>
         </div>
 
-        <p class="disclaimer">Suggestions are from audio loudness, not AI.</p>
+        <p class="disclaimer">Suggestions are from audio loudness, not AI. Auto-captions may need a fix — game audio and music throw them off.</p>
 
         <button type="button" class="btn-gold" id="findBtn" data-testid="find-moments">Find moments</button>
         <div class="progress-block" id="findProgress" hidden>
@@ -82,6 +82,11 @@
           <div class="progress-block" id="exportProgress" hidden>
             <div class="progress-track"><div class="progress-bar" id="exportBar"></div></div>
           </div>
+          <button type="button" class="btn" id="captionAllBtn" data-testid="caption-all" disabled>Caption all kept</button>
+          <label class="toggle" id="burnToggleWrap">
+            <input type="checkbox" id="burnCaptionsToggle" data-testid="burn-toggle" checked>
+            <span>Burn captions into export</span>
+          </label>
           <button type="button" class="btn-gold" id="exportAllBtn" data-testid="export-all" disabled>Export all kept</button>
           <button type="button" class="btn" id="shareAllBtn" data-testid="share-all" hidden>Share clips</button>
           <p class="ios-tip" id="iosTip" hidden></p>

@@ -12,6 +12,7 @@ import {
   CanvasSink,
 } from './vendor/mediabunny.min.mjs';
 import { registerAacEncoder } from './vendor/mediabunny-aac-encoder.min.mjs';
+import { drawCaptions, localFrameTime } from './captions.js';
 
 let aacReady = null;
 async function ensureSoftwareAac() {
@@ -64,28 +65,36 @@ function makeCanvas(width, height) {
   return c;
 }
 
-function titleCanvas(sample, title, width, height) {
+function drawTitle(ctx, title, width, height) {
+  if (!title || !title.trim()) return;
+  const text = title.trim();
+  const size = Math.max(36, Math.round(height * 0.045));
+  ctx.font = `700 ${size}px "Barlow Condensed", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(4, size / 8);
+  ctx.strokeStyle = 'rgba(22,19,15,0.85)';
+  ctx.fillStyle = '#F4EBDA';
+  const y = height - Math.round(height * 0.08);
+  ctx.strokeText(text, width / 2, y, width - 48);
+  ctx.fillText(text, width / 2, y, width - 48);
+}
+
+function overlayCanvas(sample, clip, width, height, burnCaptions) {
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d');
   sample.draw(ctx, 0, 0, width, height);
-  if (title && title.trim()) {
-    const text = title.trim();
-    const size = Math.max(36, Math.round(height * 0.045));
-    ctx.font = `700 ${size}px "Barlow Condensed", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(4, size / 8);
-    ctx.strokeStyle = 'rgba(22,19,15,0.85)';
-    ctx.fillStyle = '#F4EBDA';
-    const y = height - Math.round(height * 0.08);
-    ctx.strokeText(text, width / 2, y, width - 48);
-    ctx.fillText(text, width / 2, y, width - 48);
+  const hasTitle = !!(clip.title && clip.title.trim());
+  if (hasTitle) drawTitle(ctx, clip.title, width, height);
+  if (burnCaptions && clip.cues && clip.cues.length) {
+    const t = localFrameTime(sample.timestamp, clip.start);
+    drawCaptions(ctx, t, clip.cues, width, height, { hasTitle });
   }
   return canvas;
 }
 
-export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
+export async function exportClip(file, clip, { pan = 0.5, onProgress, burnCaptions = false } = {}) {
   const input = new Input({
     source: new BlobSource(file),
     formats: ALL_FORMATS,
@@ -99,7 +108,7 @@ export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
     const size = await pickOutputSize(crop);
     if (!size) {
       input.dispose();
-      return exportWithRecorder(file, clip, { pan, crop, width: 720, height: 1280, onProgress });
+      return exportWithRecorder(file, clip, { pan, crop, width: 720, height: 1280, onProgress, burnCaptions });
     }
 
     await ensureSoftwareAac();
@@ -110,7 +119,7 @@ export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
       target,
     });
 
-    const hasTitle = !!(clip.title && clip.title.trim());
+    const hasOverlay = !!(clip.title && clip.title.trim()) || !!(burnCaptions && clip.cues && clip.cues.length);
     const conversion = await Conversion.init({
       input,
       output,
@@ -123,11 +132,11 @@ export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
         codec: 'avc',
         bitrate: QUALITY_HIGH,
         forceTranscode: true,
-        process: hasTitle
-          ? (sample) => titleCanvas(sample, clip.title, size.width, size.height)
+        process: hasOverlay
+          ? (sample) => overlayCanvas(sample, clip, size.width, size.height, burnCaptions)
           : undefined,
-        processedWidth: hasTitle ? size.width : undefined,
-        processedHeight: hasTitle ? size.height : undefined,
+        processedWidth: hasOverlay ? size.width : undefined,
+        processedHeight: hasOverlay ? size.height : undefined,
       },
       audio: canAac
         ? { codec: 'aac', bitrate: QUALITY_HIGH }
@@ -147,6 +156,7 @@ export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
         width: size.width,
         height: size.height,
         onProgress,
+        burnCaptions,
       });
     }
 
@@ -161,12 +171,13 @@ export async function exportClip(file, clip, { pan = 0.5, onProgress } = {}) {
   }
 }
 
-export async function exportAllKept(file, clips, { pan = 0.5, onProgress } = {}) {
+export async function exportAllKept(file, clips, { pan = 0.5, onProgress, burnCaptions = false } = {}) {
   const out = [];
   for (let i = 0; i < clips.length; i++) {
     const clip = clips[i];
     const exported = await exportClip(file, clip, {
       pan,
+      burnCaptions,
       onProgress: (p) => onProgress?.({ index: i, total: clips.length, progress: p }),
     });
     out.push(exported);
@@ -188,7 +199,7 @@ function pickRecorderMime() {
   return types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
 }
 
-async function exportWithRecorder(file, clip, { pan, crop, width, height, onProgress }) {
+async function exportWithRecorder(file, clip, { pan, crop, width, height, onProgress, burnCaptions = false }) {
   const mime = pickRecorderMime();
   if (mime === null) {
     throw new Error('This browser cannot export video (no WebCodecs or MediaRecorder).');
@@ -249,7 +260,7 @@ async function exportWithRecorder(file, clip, { pan, crop, width, height, onProg
       const t = video.currentTime;
       const span = Math.max(0.01, clip.end - clip.start);
       onProgress?.(Math.min(1, (t - clip.start) / span));
-      drawCroppedFrame(ctx, video, crop, width, height, clip.title);
+      drawCroppedFrame(ctx, video, crop, width, height, clip, burnCaptions);
       if (t >= clip.end - 0.04 || video.ended) {
         video.pause();
         resolve();
@@ -281,26 +292,19 @@ async function exportWithRecorder(file, clip, { pan, crop, width, height, onProg
   return new File(chunks, `${base}.${ext}`, { type: type.includes('webm') ? 'video/webm' : 'video/mp4' });
 }
 
-function drawCroppedFrame(ctx, video, crop, width, height, title) {
+function drawCroppedFrame(ctx, video, crop, width, height, clip, burnCaptions) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, width, height);
   const vw = video.videoWidth || 1;
   const vh = video.videoHeight || 1;
   const c = crop || cropRect(vw, vh, 0.5);
   ctx.drawImage(video, c.left, c.top, c.width, c.height, 0, 0, width, height);
-  if (title && title.trim()) {
-    const text = title.trim();
-    const size = Math.max(28, Math.round(height * 0.045));
-    ctx.font = `700 ${size}px "Barlow Condensed", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(4, size / 8);
-    ctx.strokeStyle = 'rgba(22,19,15,0.85)';
-    ctx.fillStyle = '#F4EBDA';
-    const y = height - Math.round(height * 0.08);
-    ctx.strokeText(text, width / 2, y, width - 48);
-    ctx.fillText(text, width / 2, y, width - 48);
+  const title = clip && clip.title;
+  const hasTitle = !!(title && title.trim());
+  if (hasTitle) drawTitle(ctx, title, width, height);
+  if (burnCaptions && clip && clip.cues && clip.cues.length) {
+    const t = Math.max(0, (video.currentTime || 0) - (clip.start || 0));
+    drawCaptions(ctx, t, clip.cues, width, height, { hasTitle });
   }
 }
 
