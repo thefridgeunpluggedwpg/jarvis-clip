@@ -16,6 +16,16 @@ Download in Ghost Downloader, then Share or Add video. Ghost Downloader pulls th
 
 Video and clips stay in the browser / your share sheet. No accounts. No upload to a server.
 
+## What v1.2 changes (2026-12-02)
+
+- The clip browser now owns most of the screen: the player is smaller, the
+  Find/Add buttons sit in a slim top bar, Caption/Export sit side by side in
+  the bottom dock, and the clip list has a hard 180px floor so it can never
+  collapse to a sliver again. Every menu keeps its buttons at the top and
+  the bottom.
+- Tapping Keep/Skip no longer jumps the list back to the top — your scroll
+  position is kept across re-renders.
+
 ## What v1 does
 
 - Opens a video file already on the phone

@@ -58,17 +58,17 @@
             <div class="action-row">
               <span class="timecode" id="playhead">0:00</span>
               <button type="button" class="btn" id="playBtn">Play</button>
-            </div>
-            <div class="action-row">
-              <button type="button" class="btn" id="addFromPlayheadBtn">Add clip here</button>
               <button type="button" class="btn-ghost" id="replaceBtn">Replace</button>
             </div>
           </div>
         </div>
 
-        <p class="disclaimer">Suggestions are from audio loudness, not AI. Auto-captions may need a fix — game audio and music throw them off.</p>
+        <p class="disclaimer" id="disclaimer">Suggestions are from audio loudness, not AI. Fix auto-captions before you export.</p>
 
-        <button type="button" class="btn-gold" id="findBtn" data-testid="find-moments">Find moments</button>
+        <div class="menu-bar menu-bar-top">
+          <button type="button" class="btn-gold" id="findBtn" data-testid="find-moments">Find moments</button>
+          <button type="button" class="btn" id="addFromPlayheadBtn">Add clip here</button>
+        </div>
         <div class="progress-block" id="findProgress" hidden>
           <div class="progress-track"><div class="progress-bar" id="findBar"></div></div>
           <p class="status" id="findStatus">Looking for loud moments…</p>
@@ -78,16 +78,20 @@
         <ul class="clip-list" id="clipList" data-testid="clip-list"></ul>
 
         <div class="dock">
-          <p class="status" id="batchStatus" data-testid="batch-status"></p>
+          <div class="dock-row">
+            <p class="status" id="batchStatus" data-testid="batch-status"></p>
+            <label class="toggle" id="burnToggleWrap">
+              <input type="checkbox" id="burnCaptionsToggle" data-testid="burn-toggle" checked>
+              <span>Burn captions into export</span>
+            </label>
+          </div>
           <div class="progress-block" id="exportProgress" hidden>
             <div class="progress-track"><div class="progress-bar" id="exportBar"></div></div>
           </div>
-          <button type="button" class="btn" id="captionAllBtn" data-testid="caption-all" disabled>Caption all kept</button>
-          <label class="toggle" id="burnToggleWrap">
-            <input type="checkbox" id="burnCaptionsToggle" data-testid="burn-toggle" checked>
-            <span>Burn captions into export</span>
-          </label>
-          <button type="button" class="btn-gold" id="exportAllBtn" data-testid="export-all" disabled>Export all kept</button>
+          <div class="menu-bar menu-bar-bottom">
+            <button type="button" class="btn" id="captionAllBtn" data-testid="caption-all" disabled>Caption all kept</button>
+            <button type="button" class="btn-gold" id="exportAllBtn" data-testid="export-all" disabled>Export all kept</button>
+          </div>
           <button type="button" class="btn" id="shareAllBtn" data-testid="share-all" hidden>Share clips</button>
           <p class="ios-tip" id="iosTip" hidden></p>
           <ul class="export-list" id="exportList" hidden></ul>

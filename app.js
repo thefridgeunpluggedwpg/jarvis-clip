@@ -81,6 +81,7 @@ async function loadFile(file) {
   setStatus('batchStatus', '');
   setStatus('findNote', '');
   $('clipList').innerHTML = '';
+  show($('disclaimer'), true);
   $('exportAllBtn').disabled = true;
   if ($('captionAllBtn')) $('captionAllBtn').disabled = true;
 
@@ -160,6 +161,12 @@ function updateActionButtons() {
 
 function renderClips() {
   const list = $('clipList');
+  // Keep the user's place in the list: rebuilding the cards must never
+  // jump the view back to the top (or collapse it) after a tap.
+  const scrollTop = list.scrollTop;
+  // Once clips exist the disclaimer has done its job — hide it so the
+  // list owns that space. It returns if the list ever empties.
+  show($('disclaimer'), state.clips.length === 0);
   list.innerHTML = '';
   state.clips.forEach((clip, index) => {
     const li = document.createElement('li');
@@ -192,6 +199,7 @@ function renderClips() {
     list.appendChild(li);
     bindSwipe(li);
   });
+  list.scrollTop = scrollTop;
   updateActionButtons();
   if (!state.captioning && !state.exporting) {
     setStatus('batchStatus', state.clips.length

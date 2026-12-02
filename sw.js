@@ -1,5 +1,5 @@
 /* Jarvis Clip service worker — offline shell + Web Share Target handoff. */
-const CACHE = 'jarvis-clip-v6';
+const CACHE = 'jarvis-clip-v7';
 const SHARE_CACHE = 'jarvis-clip-incoming';
 const ASSETS = [
   './',
