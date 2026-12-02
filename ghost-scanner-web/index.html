@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16130F">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ghost Scanner">
+  <meta name="application-name" content="Ghost Scanner">
+  <meta name="author" content="Hammer and Pixel Studios">
+  <meta name="description" content="Ghost Scanner by Hammer and Pixel Studios. Find the video behind a streaming page and pull it onto your phone. Nothing is uploaded.">
+  <title>Ghost Scanner</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1 class="wordmark">Ghost <span>Scanner</span></h1>
+        <p class="studio">Hammer and Pixel Studios</p>
+      </div>
+      <button type="button" class="install-btn" id="installBtn" hidden>Install</button>
+    </header>
+
+    <main>
+      <section id="scanner" class="stage" data-testid="scanner">
+        <div class="home-hero" id="lede">
+          <p class="lede">Pull the video behind a streaming page onto your phone.</p>
+          <p class="handoff">Paste the page link — or a magnet link — and scan. Then send it to Clip.</p>
+        </div>
+
+        <div class="menu-bar menu-bar-top">
+          <input id="urlInput" class="url-input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a page link or magnet link" aria-label="Page or magnet link" data-testid="url-input">
+          <button type="button" class="btn-gold" id="scanBtn" data-testid="scan">Scan</button>
+        </div>
+        <p class="note">Nothing is uploaded. YouTube can't be pulled by any web page — this app says so plainly instead of pretending. Only pull content you have the right to download.</p>
+
+        <div class="progress-block" id="scanProgress" hidden>
+          <div class="progress-track"><div class="progress-bar" id="scanBar"></div></div>
+          <p class="status" id="scanStatus">Scanning…</p>
+        </div>
+        <p class="status" id="resultNote" data-testid="result-note"></p>
+
+        <ul class="found-list" id="foundList" data-testid="found-list"></ul>
+
+        <div class="dock">
+          <p class="status" id="batchStatus" data-testid="batch-status"></p>
+          <div class="menu-bar menu-bar-bottom">
+            <button type="button" class="btn" id="rescanBtn" data-testid="rescan">Scan again</button>
+            <button type="button" class="btn-gold" id="sendToClipBtn" data-testid="send-to-clip" disabled>Send to Clip</button>
+          </div>
+          <p class="note">Download first, then Send to Clip opens Jarvis Clip — pick the file with Add video.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

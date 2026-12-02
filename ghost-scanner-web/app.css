@@ -1,0 +1,430 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../fonts/BarlowCondensed-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("../fonts/BarlowCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../fonts/SourceSansPro-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../fonts/SourceSansPro-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../fonts/SourceSansPro-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --stage: #16130f;
+  --panel: #221e18;
+  --panel-2: #2a251e;
+  --hairline: #3a342b;
+  --paper: #f4ebda;
+  --mute: #b4a894;
+  --gold: #e2b03a;
+  --gold-ink: #16130f;
+  --cut: #d44a32;
+  --cut-ink: #f4ebda;
+  --ok: #c5d46b;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --tap: 48px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--stage);
+  color: var(--paper);
+  font-family: "Source Sans Pro", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body, button, a, label, h1, h2, h3, p, span, li, div {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea, [contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+button, a, label, [role="button"] {
+  cursor: pointer;
+}
+
+[hidden] { display: none !important; }
+
+#app {
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + var(--safe-t)) 16px 10px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--stage);
+  position: sticky;
+  top: 0;
+  z-index: 8;
+}
+
+.wordmark {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.65rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin: 0;
+  color: var(--paper);
+}
+
+.wordmark span {
+  color: var(--gold);
+}
+
+.studio {
+  margin: 2px 0 0;
+  color: var(--mute);
+  font-size: 0.75rem;
+}
+
+.install-btn, .btn, .btn-ghost, .btn-gold {
+  appearance: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+}
+
+.install-btn {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.install-btn:focus-visible,
+.btn:focus-visible,
+.btn-ghost:focus-visible,
+.btn-gold:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 16px 16px calc(12px + var(--safe-b));
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.home-hero {
+  margin: 8px 0 4px;
+}
+
+.lede {
+  font-size: 1.15rem;
+  color: var(--paper);
+  margin: 0 0 10px;
+}
+
+.handoff {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.98rem;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+
+/* Top + bottom action bars: every menu keeps its buttons at both ends,
+   and the found list owns the middle of the screen. */
+.menu-bar {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: stretch;
+}
+
+.menu-bar .btn-gold {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.menu-bar .btn,
+.menu-bar .btn-ghost {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.menu-bar-bottom .btn,
+.menu-bar-bottom .btn-gold {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.url-input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap);
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 12px;
+}
+
+.url-input::placeholder {
+  color: var(--mute);
+}
+
+.btn, .btn-gold, .btn-ghost {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--gold-ink);
+  flex-shrink: 0;
+}
+
+.btn {
+  background: var(--panel-2);
+  color: var(--paper);
+  border: 1px solid var(--hairline);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--hairline);
+}
+
+.btn:disabled, .btn-gold:disabled, .btn-ghost:disabled {
+  opacity: 0.45;
+}
+
+.btn-gold:active, .btn:active { filter: brightness(0.92); }
+
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-track {
+  height: 8px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  transition: width 120ms linear;
+}
+
+.status {
+  min-height: 1.3em;
+  color: var(--mute);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.found-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  touch-action: pan-y;
+  /* The browsing area owns the screen: it flexes into all free space,
+     and the floor below stops it ever collapsing to a sliver again. */
+  flex: 1 1 auto;
+  min-height: 180px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.found {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  flex-shrink: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.found.downloaded {
+  border-color: var(--ok);
+}
+
+.found-type {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.found-type .hint {
+  color: var(--gold);
+  font-size: 1rem;
+  margin-left: 6px;
+}
+
+.found-url {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.found-note {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.88rem;
+}
+
+.found-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.found-actions .btn,
+.found-actions .btn-gold,
+.found-actions .btn-ghost {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.95rem;
+}
+
+.found-actions a.btn,
+.found-actions a.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.downloaded-tag {
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 0.9rem;
+  align-self: center;
+}
+
+.info-card {
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 14px;
+}
+
+.info-card h2 {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.3rem;
+  margin: 0 0 8px;
+}
+
+.info-card p {
+  margin: 0 0 8px;
+  color: var(--paper);
+  font-size: 0.95rem;
+}
+
+.info-card p.muted {
+  color: var(--mute);
+}
+
+.dock {
+  position: relative;
+  z-index: 8;
+  margin: 0;
+  padding: 8px 0 0;
+  background: var(--stage);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar { transition: none; }
+}

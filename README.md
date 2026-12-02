@@ -16,6 +16,14 @@ Download in Ghost Downloader, then Share or Add video. Ghost Downloader pulls th
 
 Video and clips stay in the browser / your share sheet. No accounts. No upload to a server.
 
+## The system: Ghost Scanner + Jarvis Clip
+
+This repo holds one synchronized system — see [`BLUEPRINT.md`](BLUEPRINT.md).
+
+- **Ghost Scanner web app** — paste a streaming page link or a magnet link, find the video behind it, download it onto the phone, then send it to Clip. Live at `https://thefridgeunpluggedwpg.github.io/jarvis-clip/ghost-scanner-web/` (source in `ghost-scanner-web/`). YouTube can't be pulled by any web page, and the app says so plainly.
+- **Jarvis Clip** (this app) — cut what Scanner pulled into vertical clips.
+- The Android Scanner source in `ghost-scanner/` is reference only — the web app is the shipping path.
+
 ## What v1.2 changes (2026-12-02)
 
 - The clip browser now owns most of the screen: the player is smaller, the
