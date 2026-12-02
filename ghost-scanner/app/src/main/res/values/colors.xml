@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ghost Scanner palette: black/charcoal, white/grey text.
+     One warm-white accent only — no pink, no purple (owner's taste). -->
+<resources>
+    <color name="background">#121214</color>
+    <color name="panel">#1C1C1F</color>
+    <color name="row">#26262A</color>
+    <color name="text_primary">#F2F2F5</color>
+    <color name="text_muted">#9A9AA8</color>
+    <color name="accent">#F2F2F5</color>
+    <color name="on_accent">#121214</color>
+    <color name="input_background">#26262A</color>
+</resources>

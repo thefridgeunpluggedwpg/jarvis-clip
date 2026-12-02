@@ -1,0 +1,53 @@
+#!/bin/sh
+#
+# Gradle startup script for UN*X — minimal wrapper for Ghost Scanner.
+# Downloads the Gradle distribution named in
+# gradle/wrapper/gradle-wrapper.properties on first run, then execs it.
+# (This is a trimmed equivalent of the standard gradlew; the full
+# upstream script does the same job with more OS edge cases covered.)
+#
+APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+WRAPPER_PROPS="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
+
+# Read distributionUrl out of the properties file.
+DIST_URL=$(grep '^distributionUrl=' "$WRAPPER_PROPS" | cut -d= -f2- | sed 's/\\:/:/g')
+DIST_FILE=$(basename "$DIST_URL")
+DIST_DIR="$HOME/.gradle/wrapper/dists/${DIST_FILE%.zip}"
+
+if [ ! -x "$DIST_DIR/bin/gradle" ]; then
+  echo "Downloading Gradle: $DIST_URL"
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP=$(mktemp /tmp/gradle-XXXXXX.zip)
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL -o "$TMP_ZIP" "$DIST_URL" || { echo "Gradle download failed"; exit 1; }
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "$TMP_ZIP" "$DIST_URL" || { echo "Gradle download failed"; exit 1; }
+  else
+    echo "Need curl or wget to download Gradle." >&2; exit 1
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q -o "$TMP_ZIP" -d "$DIST_DIR/.." || { echo "Gradle unzip failed"; exit 1; }
+  else
+    python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$TMP_ZIP" "$DIST_DIR/.." || { echo "Gradle unzip failed"; exit 1; }
+  fi
+  rm -f "$TMP_ZIP"
+  # The zip extracts to gradle-<version>/; normalise to $DIST_DIR.
+  EXTRACTED=$(find "$DIST_DIR/.." -maxdepth 1 -type d -name 'gradle-*' | head -n 1)
+  if [ -n "$EXTRACTED" ] && [ "$EXTRACTED" != "$DIST_DIR" ]; then
+    rm -rf "$DIST_DIR"
+    mv "$EXTRACTED" "$DIST_DIR"
+  fi
+fi
+
+# Find Java (Gradle 8.5 needs Java 17+).
+if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+  JAVA_CMD="$JAVA_HOME/bin/java"
+elif command -v java >/dev/null 2>&1; then
+  JAVA_CMD="java"
+else
+  echo "JAVA_HOME is not set and no java found on PATH. Install JDK 17+." >&2
+  exit 1
+fi
+export JAVA_HOME=$(dirname "$(dirname "$(command -v "$JAVA_CMD" 2>/dev/null || echo "$JAVA_CMD")")")
+
+exec "$DIST_DIR/bin/gradle" "$@"
